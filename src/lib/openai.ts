@@ -1,4 +1,5 @@
 import OpenAI from 'openai'
+import { generateFallbackSuggestions } from './fallbackSuggestions.ts'
 import type { AISuggestion, PersonUtilization, ProjectSummary } from '../types/index.ts'
 
 const SYSTEM_PROMPT = `You are a senior resource planning analyst for a digital agency. Analyze the allocation data provided and return a JSON object with a "suggestions" array. Each suggestion object must have exactly three fields:
@@ -74,7 +75,7 @@ export async function getAISuggestions(
 ): Promise<AISuggestion[]> {
   const apiKey = import.meta.env.VITE_OPENAI_API_KEY
   if (!apiKey) {
-    throw new Error('VITE_OPENAI_API_KEY is not set')
+    return generateFallbackSuggestions(personUtils, projectSummaries)
   }
 
   const client = new OpenAI({
